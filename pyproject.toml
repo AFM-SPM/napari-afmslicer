@@ -31,6 +31,7 @@ requires-python = ">=3.11, <3.12"
 # See best practices: https://napari.org/stable/plugins/building_a_plugin/best_practices.html
 dependencies = [
   "afmslicer",
+  "afmreader>=0.0.8",
   "napari>=0.10.0",
   "napari-afmreader",
   "napari-crop",
@@ -199,3 +200,6 @@ source = "uv-dynamic-versioning"
 
 [tool.hatch.metadata]
 allow-direct-references = true
+
+[tool.uv]
+exclude-newer = "6 days" # delay updating new packages to protect against supply chain vulnerabilities

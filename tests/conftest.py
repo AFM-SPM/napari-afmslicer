@@ -6,9 +6,9 @@ from typing import Any, cast
 from unittest.mock import MagicMock, patch
 
 import numpy as np
-import numpy.typing as npt
 import pandas as pd
 import pytest
+from AFMReader.data_classes import AFMScan
 from AFMReader.spm import load_spm
 from napari.layers import Image
 from napari.types import LayerDataTuple
@@ -25,14 +25,13 @@ def sample1_image() -> Image:
     """Load sample1.spm and wrap its data as a napari Image layer."""
     sample_path = SPM_DIR / "sample1.spm"
 
-    data: npt.NDArray
-    px2nm: float
-    data, px2nm = load_spm(file_path=str(sample_path), channel="Height")
+    afm_scan: AFMScan
+    afm_scan = load_spm(file_path=str(sample_path), channel="Height")
     layer: Image = Image(
-        data=np.asarray(data),
+        data=afm_scan.image,
         name=sample_path.name,
         metadata={
-            "px2nm": px2nm,
+            "px2nm": afm_scan.pixel_to_nanometre_scaling,
             "image_path": str(sample_path),
         },
     )
@@ -44,14 +43,13 @@ def sample2_image() -> Image:
     """Load sample2.spm and wrap its data as a napari Image layer."""
     sample_path = SPM_DIR / "sample2.spm"
 
-    data: npt.NDArray
-    px2nm: float
-    data, px2nm = load_spm(file_path=str(sample_path), channel="Height")
+    afm_scan: AFMScan
+    afm_scan = load_spm(file_path=str(sample_path), channel="Height")
     layer = Image(
-        data=np.asarray(data),
+        data=afm_scan.image,
         name=sample_path.name,
         metadata={
-            "px2nm": px2nm,
+            "px2nm": afm_scan.pixel_to_nanometre_scaling,
             "image_path": str(sample_path),
         },
     )

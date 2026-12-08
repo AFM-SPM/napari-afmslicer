@@ -10,6 +10,10 @@ resolution-markers = [
     "python_full_version < '3.11.5' and sys_platform != 'darwin'",
 ]
 
+[options]
+exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
+exclude-newer-span = "P6D"
+
 [[package]]
 name = "absl-py"
 version = "2.5.0"
@@ -21,20 +25,25 @@ wheels = [
 
 [[package]]
 name = "afmreader"
-version = "0.0.7"
+version = "0.0.8"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
+    { name = "attrs" },
     { name = "h5py" },
     { name = "igor2" },
+    { name = "javaproperties" },
     { name = "loguru" },
     { name = "matplotlib" },
+    { name = "numpy" },
+    { name = "packaging" },
     { name = "pyspm" },
     { name = "ruamel-yaml" },
     { name = "tifffile" },
+    { name = "tqdm" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/5b/c4/0209c3bb0b6c3edf564dad963e7d8079173c6d8cd34803e789bb9c3bdb9f/afmreader-0.0.7.tar.gz", hash = "sha256:44b40cf188e054915f8b71ec62eee643fe372c4062d77ab548382ae39c01ff1d", size = 54964271, upload-time = "2026-01-26T12:25:12.408Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/62/72/037c8924a08c1396ebbb398fbbdeab6fea5432926afb48bca79725b2a1e4/afmreader-0.0.8.tar.gz", hash = "sha256:03071bdca6ed1bd271b2d69e0268b971776f87ae78678af0e45c32c6e576c2dd", size = 65021657, upload-time = "2026-11-18T12:25:26.506Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e5/79/6a85149c2dd5baef0d908a0e7f76a226f1637d642a4080e0f6f707fc0f4c/afmreader-0.0.7-py3-none-any.whl", hash = "sha256:9e2d85c9508f4650353c49c3f2df27e62030ff053e73cf80569020a0eb6e7356", size = 43886, upload-time = "2026-01-26T12:25:10.226Z" },
+    { url = "https://files.pythonhosted.org/packages/9c/6f/b35ed5e78824dd7f416c515baf88d932f6ad5b9504de3c30bc84622c6269/afmreader-0.0.8-py3-none-any.whl", hash = "sha256:b2a44ffce76b393f4727a32fae837e9ab5ee2bcb0e18a2dd358406db0d41a09e", size = 80290, upload-time = "2026-11-18T12:25:24.123Z" },
 ]
 
 [[package]]
@@ -459,7 +468,7 @@ name = "build"
 version = "1.6.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "colorama", marker = "os_name == 'nt' and sys_platform != 'darwin'" },
+    { name = "colorama", marker = "os_name == 'nt'" },
     { name = "packaging" },
     { name = "pyproject-hooks" },
 ]
@@ -1336,6 +1345,15 @@ wheels = [
 ]
 
 [[package]]
+name = "javaproperties"
+version = "0.8.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/62/b6/366850e576cc9052b0f5ace2b554d061be9370d95c08b69d0de7212591b2/javaproperties-0.8.2.tar.gz", hash = "sha256:f780d17ca12d57da58519dcf9d821cbcdb6f98a8b5af661013e31a5050c59a0f", size = 40602, upload-time = "2024-12-01T12:48:28.023Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/fd/be/cf9d60226f19072d6033dd2696782446272c147f4527c1906ae99b784dcc/javaproperties-0.8.2-py3-none-any.whl", hash = "sha256:30141f83c45b574e204ee8170071535815994f468726813ec90f2d7f9fa6e7c1", size = 23734, upload-time = "2024-12-01T12:48:16.949Z" },
+]
+
+[[package]]
 name = "jedi"
 version = "0.20.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1556,7 +1574,7 @@ dependencies = [
     { name = "overrides" },
     { name = "packaging" },
     { name = "prometheus-client" },
-    { name = "pywinpty", marker = "os_name == 'nt' and sys_platform != 'darwin'" },
+    { name = "pywinpty", marker = "os_name == 'nt'" },
     { name = "pyzmq" },
     { name = "send2trash" },
     { name = "terminado" },
@@ -1574,7 +1592,7 @@ name = "jupyter-server-terminals"
 version = "0.5.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pywinpty", marker = "os_name == 'nt' and sys_platform != 'darwin'" },
+    { name = "pywinpty", marker = "os_name == 'nt'" },
     { name = "terminado" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/f4/a7/bcd0a9b0cbba88986fe944aaaf91bfda603e5a50bda8ed15123f381a3b2f/jupyter_server_terminals-0.5.4.tar.gz", hash = "sha256:bbda128ed41d0be9020349f9f1f2a4ab9952a73ed5f5ac9f1419794761fb87f5", size = 31770, upload-time = "2026-01-14T16:53:20.213Z" }
@@ -2216,6 +2234,7 @@ wheels = [
 name = "napari-afmslicer"
 source = { editable = "." }
 dependencies = [
+    { name = "afmreader" },
     { name = "afmslicer" },
     { name = "magicgui" },
     { name = "napari" },
@@ -2272,9 +2291,10 @@ tests = [
 
 [package.metadata]
 requires-dist = [
+    { name = "afmreader", specifier = ">=0.0.8" },
     { name = "afmslicer" },
     { name = "magicgui" },
-    { name = "napari", specifier = "==0.10.0" },
+    { name = "napari", specifier = ">=0.10.0" },
     { name = "napari", extras = ["all"], marker = "extra == 'all'" },
     { name = "napari-afmreader" },
     { name = "napari-crop" },
@@ -4321,7 +4341,7 @@ version = "0.18.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "ptyprocess", marker = "os_name != 'nt'" },
-    { name = "pywinpty", marker = "os_name == 'nt' and sys_platform != 'darwin'" },
+    { name = "pywinpty", marker = "os_name == 'nt'" },
     { name = "tornado" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/8a/11/965c6fd8e5cc254f1fe142d547387da17a8ebfd75a3455f637c663fb38a0/terminado-0.18.1.tar.gz", hash = "sha256:de09f2c4b85de4765f7714688fff57d3e75bad1f909b589fde880460c753fd2e", size = 32701, upload-time = "2024-03-12T14:34:39.026Z" }
