@@ -29,7 +29,7 @@ if TYPE_CHECKING:
     },
     gaussian_size={
         "label": "Gaussian size",
-        "min": 0.5,
+        "min": 0.0,
         "max": 4.0,
         "step": 0.001,
     },
@@ -37,40 +37,45 @@ if TYPE_CHECKING:
         "label": "Gaussian mode",
         "choices": {"reflect", "constant", "nearest", "mirror", "wrap"},
     },
-    remove_scars={"label": "Remove scars"},
+    remove_scars={"label": "Remove scars\n(unchecking disables the following options)", "enabled": True},
     removal_iterations={
-        "label": "Removal iterations",
+        "label": "      Removal iterations",
         "min": 1,
         "max": 10,
         "step": 1,
+        "enabled": True,
     },
     threshold_low={
-        "label": "Low threshold\n(low values make scar removal more sensitive)",
+        "label": "      Low threshold\n      (low values make scar removal more sensitive)",
         "min": 0,
         "max": 1,
         "step": 0.01,
+        "enabled": True,
     },
     threshold_high={
-        "label": "High threshold\n(low values make scar removal more sensitive)",
+        "label": "      High threshold\n      (low values make scar removal more sensitive)",
         "min": 0,
         "max": 1,
         "step": 0.01,
+        "enabled": True,
     },
     max_scar_width={
-        "label": "Maximum scar width",
+        "label": "      Maximum scar width",
         "min": 2,
         "max": 16,
         "step": 1,
+        "enabled": True,
     },
     min_scar_length={
-        "label": "Minimum scar length",
+        "label": "      Minimum scar length",
         "min": 5,
         "max": 200,
         "step": 1,
+        "enabled": True,
     },
     call_button="Filter",
 )
-def filter_widget(  # pylint: disable=too-many-positional-arguments,too-many-arguments
+def _filter_widget(  # pylint: disable=too-many-positional-arguments,too-many-arguments
     image: Image,
     source_image: Image,
     row_alignment_quantile: float = 0.5,
@@ -158,3 +163,31 @@ def filter_widget(  # pylint: disable=too-many-positional-arguments,too-many-arg
         {"name": f"{image.name}_filtered", "metadata": image.metadata},  # "config": config},
         "image",
     )
+
+
+def filter_widget():  # numpydoc ignore=RT01
+    """Wrapper around ``_filter_widget()`` to make it reactive."""
+    widget = _filter_widget()  # pylint: disable=no-value-for-parameter
+
+    def update_scar_options(remove_scars: bool) -> None:
+        """
+        Update scar removal options based on ``remove_scars`` value.
+
+        Parameters
+        ----------
+        remove_scars : bool
+            The state of the ``remove_scars`` option.
+        """
+        option_names = {
+            "removal_iterations",
+            "threshold_low",
+            "threshold_high",
+            "max_scar_width",
+            "min_scar_length",
+        }
+        for name in option_names:
+            getattr(widget, name).enabled = remove_scars
+
+    widget.remove_scars.changed.connect(update_scar_options)  # pylint: disable=no-member
+    update_scar_options(remove_scars=widget.remove_scars.value)  # pylint: disable=no-member
+    return widget
