@@ -59,7 +59,7 @@ def sample2_image() -> Image:
 @pytest.fixture
 def filter_function() -> Callable[..., LayerDataTuple]:
     """Return the Python function wrapped by the magic_factory."""
-    function: object = afmslicer_filter_widget.filter_widget.keywords["function"]
+    function: object = afmslicer_filter_widget._filter_widget.keywords["function"]
     return cast(Callable[..., LayerDataTuple], function)
 
 
