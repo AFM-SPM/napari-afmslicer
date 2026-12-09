@@ -27,21 +27,28 @@ if TYPE_CHECKING:
         "label": "Segmentation method",
         "choices": ["label", "watershed"],
     },
-    area={"label": "Area"},
-    minimum_size={"label": "Minimum Size", "min": "20000", "max": 20000000, "step": 100},
+    minimum_size={"label": "Minimum Size", "min": 200, "max": 20000000, "step": 100},
     plotting_format={"label": "Save image format", "choices": ["png", "svg"]},
-    plotting_gif_duration={"label": "Gif duration", "widget_type": "Slider", "min": 10, "max": 1000, "step": 1},
+    create_gif={"label": "Create GIF"},
+    plotting_gif_duration={
+        "label": "    Gif duration",
+        "widget_type": "Slider",
+        "min": 10,
+        "max": 1000,
+        "step": 1,
+        "enabled": True,
+    },
     output_dir={"label": "Output directory", "widget_type": "LineEdit", "value": "output"},
     call_button="Slice Image and Summarise",
 )
-def slicing_widget(  # pylint: disable=too-many-positional-arguments,too-many-arguments
+def _slicing_widget(  # pylint: disable=too-many-positional-arguments,too-many-arguments
     image: Image,
     source_image: Image,
     slices: int = 50,
     segment_method: str = "label",
-    area: bool = True,
     minimum_size: int = 20000,
     plotting_format: str = "png",
+    create_gif: bool = True,
     plotting_gif_duration: int = 100,
     output_dir: str | Path = Path("output"),
 ) -> None:
@@ -58,12 +65,12 @@ def slicing_widget(  # pylint: disable=too-many-positional-arguments,too-many-ar
         Number of slices to create through the image between the min and max height.
     segment_method : str
         Method for segmenting images.
-    area : bool
-        Whether to calculate the area of pores on each slice, pretty much always needed.
     minimum_size : int
         Minimum size in nanometres squared of objects to retain, <= ``minimum_size`` are masked & excluded.
     plotting_format : str
         Format to save images, default ``png``, other options are those supported by Matplotlib.
+    create_gif : bool
+        Whether to create a ``.gif`` animation of slices.
     plotting_gif_duration : int
         Microseconds pause between images in ``gif`` file.
     output_dir : str | Path
@@ -74,7 +81,7 @@ def slicing_widget(  # pylint: disable=too-many-positional-arguments,too-many-ar
     config = yaml.full_load(config)
     config["slicing"]["slices"] = slices
     config["slicing"]["segment_method"] = segment_method
-    config["slicing"]["area"] = area
+    config["slicing"]["area"] = True
     config["slicing"]["minimum_size"] = minimum_size
     config["plotting"]["format"] = plotting_format
     config["plotting"]["gif_duration"] = plotting_gif_duration
@@ -111,3 +118,27 @@ def slicing_widget(  # pylint: disable=too-many-positional-arguments,too-many-ar
     color_count_df.to_csv(Path(config["output_dir"]) / f"{image.name}_color_count.csv")
     write_yaml(config, output_dir=config["output_dir"])
     notifications.show_info(f"🔪 Slicing complete results are in  : {config['output_dir']} 🔪")
+
+
+def slicing_widget():  # numpydoc ignore=RT01
+    """Wrapper around ``_slicing_widget()`` to make it reactive."""
+    widget = _slicing_widget()  # pylint: disable=no-value-for-parameter
+
+    def update_gif_options(create_gif: bool) -> None:
+        """
+        Update scar removal options based on ``create_gif`` value.
+
+        Parameters
+        ----------
+        create_gif : bool
+            The state of the ``create_gif`` option.
+        """
+        option_names = {
+            "plotting_gif_duration",
+        }
+        for name in option_names:
+            getattr(widget, name).enabled = create_gif
+
+    widget.create_gif.changed.connect(update_gif_options)  # pylint: disable=no-member
+    update_gif_options(create_gif=widget.create_gif.value)  # pylint: disable=no-member
+    return widget

@@ -19,17 +19,14 @@ def copy_px2nm(image: Image, source_image: Image) -> None:
     (
         "slices",
         "segment_method",
-        "area",
         "minimum_size",
-        "centroid",
-        "feret_maximum",
         "plotting_format",
         "plotting_gif_duration",
         "metadata_present",
     ),
     [
-        (20, "label", True, 20000, False, False, "png", 100, True),
-        (75, "watershed", False, 50000, True, True, "svg", 250, False),
+        (20, "label", 20000, "png", 100, True),
+        (75, "watershed", 50000, "svg", 250, False),
     ],
 )
 def test_slicing_widget_runs_pipeline(
@@ -40,10 +37,7 @@ def test_slicing_widget_runs_pipeline(
     tmp_path: Path,
     slices: int,
     segment_method: str,
-    area: bool,
     minimum_size: int,
-    centroid: bool,
-    feret_maximum: bool,
     plotting_format: str,
     plotting_gif_duration: int,
     metadata_present: bool,
@@ -62,10 +56,7 @@ def test_slicing_widget_runs_pipeline(
         source_image=source_image,
         slices=slices,
         segment_method=segment_method,
-        area=area,
         minimum_size=minimum_size,
-        centroid=centroid,
-        feret_maximum=feret_maximum,
         plotting_format=plotting_format,
         plotting_gif_duration=plotting_gif_duration,
         output_dir=output_dir,
@@ -82,10 +73,7 @@ def test_slicing_widget_runs_pipeline(
 
     assert config["slicing"]["slices"] == slices
     assert config["slicing"]["segment_method"] == segment_method
-    assert config["slicing"]["area"] is area
     assert config["slicing"]["minimum_size"] == minimum_size
-    assert config["slicing"]["centroid"] is centroid
-    assert config["slicing"]["feret_maximum"] is feret_maximum
     assert config["plotting"]["format"] == plotting_format
     assert config["plotting"]["gif_duration"] == plotting_gif_duration
     assert config["output_dir"] == output_dir
