@@ -29,8 +29,6 @@ if TYPE_CHECKING:
     },
     area={"label": "Area"},
     minimum_size={"label": "Minimum Size", "min": "20000", "max": 20000000, "step": 100},
-    centroid={"label": "Centroid"},
-    feret_maximum={"label": "Feret Maximum"},
     plotting_format={"label": "Save image format", "choices": ["png", "svg"]},
     plotting_gif_duration={"label": "Gif duration", "widget_type": "Slider", "min": 10, "max": 1000, "step": 1},
     output_dir={"label": "Output directory", "widget_type": "LineEdit", "value": "output"},
@@ -43,8 +41,6 @@ def slicing_widget(  # pylint: disable=too-many-positional-arguments,too-many-ar
     segment_method: str = "label",
     area: bool = True,
     minimum_size: int = 20000,
-    centroid: bool = False,
-    feret_maximum: bool = False,
     plotting_format: str = "png",
     plotting_gif_duration: int = 100,
     output_dir: str | Path = Path("output"),
@@ -66,10 +62,6 @@ def slicing_widget(  # pylint: disable=too-many-positional-arguments,too-many-ar
         Whether to calculate the area of pores on each slice, pretty much always needed.
     minimum_size : int
         Minimum size in nanometres squared of objects to retain, <= ``minimum_size`` are masked & excluded.
-    centroid : bool
-        Whether to calculate the centroid of pores on each slice and include in output.
-    feret_maximum : bool
-        Whether to calculate the maximum feret distance of pores on each slice and include in output.
     plotting_format : str
         Format to save images, default ``png``, other options are those supported by Matplotlib.
     plotting_gif_duration : int
@@ -84,8 +76,6 @@ def slicing_widget(  # pylint: disable=too-many-positional-arguments,too-many-ar
     config["slicing"]["segment_method"] = segment_method
     config["slicing"]["area"] = area
     config["slicing"]["minimum_size"] = minimum_size
-    config["slicing"]["centroid"] = centroid
-    config["slicing"]["feret_maximum"] = feret_maximum
     config["plotting"]["format"] = plotting_format
     config["plotting"]["gif_duration"] = plotting_gif_duration
     config["output_dir"] = Path(output_dir)
