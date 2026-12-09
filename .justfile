@@ -66,3 +66,7 @@ pytest_update:
 uv_upgrade:
     uv sync
     uv lock --upgrade
+
+# Launch napari with all widgets
+test_napari:
+    napari -w napari-afmslicer __all__
