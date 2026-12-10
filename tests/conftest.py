@@ -10,6 +10,7 @@ import pandas as pd
 import pytest
 from AFMReader.data_classes import AFMScan
 from AFMReader.spm import load_spm
+from napari import Viewer  # pylint: disable=no-name-in-module
 from napari.layers import Image
 from napari.types import LayerDataTuple
 
@@ -18,6 +19,8 @@ from napari_afmslicer import afmslicer_filter_widget, afmslicer_slicer_widget
 BASE_DIR = Path().cwd()
 RESOURCES = BASE_DIR / "tests" / "resources"
 SPM_DIR = RESOURCES / "spm"
+
+# pylint: disable=protected-access
 
 
 @pytest.fixture
@@ -154,3 +157,9 @@ output_dir: old_output
             "show_info": show_info,
             "update_metadata": update_metadata,
         }
+
+
+@pytest.fixture()
+def viewer(make_napari_viewer: Callable[[], Viewer]) -> Viewer:
+    """Create a napapri viewer for use in tests."""
+    return make_napari_viewer()

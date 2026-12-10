@@ -1,5 +1,6 @@
 """Widgets for running AFMSlicer filtering."""
 
+import re
 from pkgutil import get_data
 from typing import TYPE_CHECKING
 
@@ -8,6 +9,7 @@ import napari.types
 import yaml
 from afmslicer.filter import SlicingFilter
 from magicgui import magic_factory
+from napari import Viewer  # pylint: disable=no-name-in-module
 from napari.layers import Image
 from topostats import __version__ as topostats_version
 from topostats.classes import TopoStats
@@ -20,7 +22,6 @@ if TYPE_CHECKING:
 
 @magic_factory(
     image={"label": "Image"},
-    source_image={"label": "Original image (uncropped)"},
     row_alignment_quantile={
         "label": "Row alignment quantile",
         "min": 0,
@@ -77,7 +78,7 @@ if TYPE_CHECKING:
 )
 def _filter_widget(  # pylint: disable=too-many-positional-arguments,too-many-arguments
     image: Image,
-    source_image: Image,
+    viewer: Viewer,
     row_alignment_quantile: float = 0.5,
     gaussian_size: float = 2.0,
     gaussian_mode: str = "nearest",
@@ -95,8 +96,8 @@ def _filter_widget(  # pylint: disable=too-many-positional-arguments,too-many-ar
     ----------
     image : Image
         Image to be filtered.
-    source_image : Image
-        Original source image, typically the uncropped image.
+    viewer : Viewer
+        A Napari viewer for accessing different layers.
     row_alignment_quantile : float
         Quantile to use for median flattening, typically ``0.5`` but other values can be used.
     gaussian_size : float
@@ -133,10 +134,11 @@ def _filter_widget(  # pylint: disable=too-many-positional-arguments,too-many-ar
     config["filter"]["remove_scars"]["threshold_high"] = threshold_high
     config["filter"]["remove_scars"]["max_scar_width"] = max_scar_width
     config["filter"]["remove_scars"]["min_scar_length"] = min_scar_length
-    # napari-crops are plain numpy arrays and don't inherit px2nm so we need to use source_image if we have such a
-    # cropped layer
+    # crops lose metadata or px2nm may have been lost in some other manner, we update the metadata from the original
+    if re.search(r"\s+cropped", image.name):
+        utils.update_metadata(image=image, viewer=viewer)
     if "px2nm" not in image.metadata:
-        utils.update_metadata(image=image, source_image=source_image)
+        utils.update_metadata(image=image, viewer=viewer)
     # Make topostats_object
     topostats_object = TopoStats(
         image_original=image.data,
@@ -157,10 +159,15 @@ def _filter_widget(  # pylint: disable=too-many-positional-arguments,too-many-ar
         remove_scars=config["filter"]["remove_scars"],
     )
     slicing_filter.filter_image()
-    # image.metadata["img_name"] = image.name
     return (
         topostats_object.image,
-        {"name": f"{image.name}_filtered", "metadata": image.metadata},  # "config": config},
+        {
+            "name": f"{image.name} filtered",
+            "metadata": image.metadata,
+            "scale": image.scale,
+            "translate": image.translate,
+            "units": image.units,
+        },
         "image",
     )
 

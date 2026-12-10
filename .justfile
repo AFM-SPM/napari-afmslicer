@@ -69,4 +69,4 @@ uv_upgrade:
 
 # Launch napari with all widgets
 test_napari:
-    napari -w napari-afmslicer __all__
+    napari  -w napari-crop "Crop Region(s)" -w napari-afmslicer __all__

@@ -5,6 +5,7 @@ from unittest.mock import MagicMock, patch
 
 import numpy as np
 import pytest
+from napari import Viewer  # pylint: disable=no-name-in-module
 from napari.layers import Image
 from napari.types import LayerDataTuple
 
@@ -57,6 +58,7 @@ def test_filter_parameters_are_passed_to_filter(
     widget_mocks: tuple[MagicMock, MagicMock, MagicMock],
     parameter: str,
     value: object,
+    viewer: Viewer,
     config_path: tuple[str, ...],
 ) -> None:
     """Test parameters are correctly passed to `afmslicer_filter_widget()`."""
@@ -64,7 +66,7 @@ def test_filter_parameters_are_passed_to_filter(
 
     filter_function(
         image=sample1_image,
-        source_image=sample1_image,
+        viewer=viewer,
         **{parameter: value},
     )
 
@@ -81,13 +83,14 @@ def test_filter_parameters_are_passed_to_filter(
 def test_construct_topostats(
     sample1_image: Image,
     filter_function: Callable[..., LayerDataTuple],
+    viewer: Viewer,
     widget_mocks: tuple[MagicMock, MagicMock, MagicMock],
 ) -> None:
     """Test that `TopoStats` object is correctly instantiated."""
     topostats_cls, _, _ = widget_mocks
     filter_function(
         image=sample1_image,
-        source_image=sample1_image,
+        viewer=viewer,
     )
     kwargs = topostats_cls.call_args.kwargs
     np.testing.assert_array_equal(kwargs["image_original"], sample1_image.data)
@@ -98,6 +101,7 @@ def test_construct_topostats(
 def test_filter_returns_layer_data_tuple(
     sample1_image: Image,
     filter_function: Callable[..., LayerDataTuple],
+    viewer: Viewer,
     widget_mocks: tuple[MagicMock, MagicMock, MagicMock],
 ) -> None:
     """Test `afmslicer_filter_widget()` filters the image and returns a valid layer."""
@@ -106,23 +110,32 @@ def test_filter_returns_layer_data_tuple(
     topostats.image = filtered_data
     result = filter_function(
         image=sample1_image,
-        source_image=sample1_image,
+        viewer=viewer,
     )
     slicing_filter_cls.return_value.filter_image.assert_called_once_with()
     assert result[0] is filtered_data
-    assert result[1]["name"] == f"{sample1_image.name}_filtered"
+    assert result[1]["name"] == f"{sample1_image.name} filtered"
     assert result[1]["metadata"] == sample1_image.metadata
     assert result[2] == "image"
 
 
 def test_restore_metadata(
     sample1_image: Image,
+    viewer: Viewer,
     filter_function: Callable[..., LayerDataTuple],
 ) -> None:
-    """Test `px2nm` and other metadata are updated from `source_image` if missing."""
+    """Test `px2nm` and other metadata are updated if missing."""
+    viewer.add_image(
+        sample1_image.data,
+        name=sample1_image.name,
+        metadata=sample1_image.metadata,
+        scale=sample1_image.scale,
+        translate=sample1_image.translate,
+        units=sample1_image.units,
+    )
     cropped_image = Image(
         data=sample1_image.data[1:, 1:],
-        name=f"{sample1_image.name}_crop",
+        name=f"{sample1_image.name}",
         metadata={},
     )
     real_update_metadata = afmslicer_filter_widget.utils.update_metadata
@@ -133,11 +146,11 @@ def test_restore_metadata(
     ) as update_metadata:
         filter_function(
             image=cropped_image,
-            source_image=sample1_image,
+            viewer=viewer,
         )
         update_metadata.assert_called_once_with(
             image=cropped_image,
-            source_image=sample1_image,
+            viewer=viewer,
         )
     assert cropped_image.metadata["px2nm"] == sample1_image.metadata["px2nm"]
     assert cropped_image.metadata["image_path"] == sample1_image.metadata["image_path"]
@@ -145,12 +158,13 @@ def test_restore_metadata(
 
 def test_no_restore_metadata(
     sample1_image: Image,
+    viewer: Viewer,
     filter_function: Callable[..., LayerDataTuple],
 ) -> None:
     """Test metadata is not restored when crop already has `px2nm`."""
     with patch.object(afmslicer_filter_widget.utils, "update_metadata") as update_metadata:
         filter_function(
             image=sample1_image,
-            source_image=sample1_image,
+            viewer=viewer,
         )
         update_metadata.assert_not_called()

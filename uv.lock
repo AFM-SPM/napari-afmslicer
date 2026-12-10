@@ -2216,18 +2216,18 @@ qt = [
 
 [[package]]
 name = "napari-afmreader"
-version = "0.0.2"
+version = "0.0.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "afmreader" },
     { name = "magicgui" },
-    { name = "napari", extra = ["all"] },
+    { name = "napari" },
     { name = "qtpy" },
     { name = "tox" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/50/d1/ec85aa7cc7da30d72aa2d3bfa78c425cb20466df5a0d42d3571002da40fe/napari_afmreader-0.0.2.tar.gz", hash = "sha256:294109f55c11b597695c91235d09c37be641f834cba8f4e4c6853b6c1079e691", size = 46148985, upload-time = "2026-02-25T13:14:26.81Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9e/ab/71fff49c44ff6cd464b8353c73ad4fce4effbe202fd61465e8810397c01d/napari_afmreader-0.0.3.tar.gz", hash = "sha256:0c5f1917fb8108f90399060ecf24b82d6887916147c4a63bdd343c869548560d", size = 46166164, upload-time = "2026-11-24T13:28:55.531Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1f/7d/57a11737d025c42dcb90c956cbaeb96343bd7edb0eea12a89b6277f3c5d5/napari_afmreader-0.0.2-py3-none-any.whl", hash = "sha256:da39972723e7accc8827f9743290e3e2335b12cf3312adba209db201dca56c38", size = 46583961, upload-time = "2026-02-25T13:14:22.833Z" },
+    { url = "https://files.pythonhosted.org/packages/9f/49/e2597d3ee6b0544a1dd909598deafe5f8b7b8038aa908315fc34b7cf6c9a/napari_afmreader-0.0.3-py3-none-any.whl", hash = "sha256:4b6a087335ff38310473eb30aad87a0fdabf7e7727cdb8571b78b09223a66611", size = 46591728, upload-time = "2026-11-24T13:28:51.427Z" },
 ]
 
 [[package]]
@@ -2296,7 +2296,7 @@ requires-dist = [
     { name = "magicgui" },
     { name = "napari", specifier = ">=0.10.0" },
     { name = "napari", extras = ["all"], marker = "extra == 'all'" },
-    { name = "napari-afmreader" },
+    { name = "napari-afmreader", specifier = ">=0.0.3" },
     { name = "napari-crop" },
     { name = "napari-crop", marker = "extra == 'extras'" },
     { name = "napari-plot-profile", marker = "extra == 'extras'" },
