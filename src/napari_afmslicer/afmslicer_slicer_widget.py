@@ -1,5 +1,6 @@
 """Widgets for running AFMSlicer slicing."""
 
+import re
 from pathlib import Path
 from pkgutil import get_data
 from typing import TYPE_CHECKING
@@ -9,6 +10,7 @@ import yaml
 from afmslicer import statistics
 from afmslicer.classes import AFMSlicer
 from magicgui import magic_factory
+from napari import Viewer  # pylint: disable=no-name-in-module
 from napari.layers import Image
 from napari.utils import notifications
 from topostats.io import write_yaml
@@ -21,7 +23,6 @@ if TYPE_CHECKING:
 
 @magic_factory(
     image={"label": "Image"},
-    source_image={"label": "Original image (uncropped)"},
     slices={"label": "Slices", "widget_type": "Slider", "min": 2, "max": 255, "step": 1},
     segment_method={
         "label": "Segmentation method",
@@ -43,12 +44,12 @@ if TYPE_CHECKING:
 )
 def _slicing_widget(  # pylint: disable=too-many-positional-arguments,too-many-arguments
     image: Image,
-    source_image: Image,
+    viewer: Viewer,
     slices: int = 50,
     segment_method: str = "label",
     minimum_size: int = 20000,
     plotting_format: str = "png",
-    plot_gif: bool = True,
+    plot_gif: bool = False,
     plotting_gif_duration: int = 100,
     output_dir: str | Path = Path("output"),
 ) -> None:
@@ -59,8 +60,8 @@ def _slicing_widget(  # pylint: disable=too-many-positional-arguments,too-many-a
     ----------
     image : Image
         Napari Image to be sliced.
-    source_image : Image
-        Original source image, typically the uncropped image.
+    viewer : Viewer
+        A Napari viewer for accessing different layers.
     slices : int
         Number of slices to create through the image between the min and max height.
     segment_method : str
@@ -87,16 +88,22 @@ def _slicing_widget(  # pylint: disable=too-many-positional-arguments,too-many-a
     config["plotting"]["plot_gif"] = plot_gif
     config["plotting"]["gif_duration"] = plotting_gif_duration
     config["output_dir"] = Path(output_dir)
-    # napari-crops are plain numpy arrays and don't inherit px2nm so we need to use source_image if we have such a
-    # cropped layer
+    # crops lose metadata or px2nm may have been lost in some other manner, we update the metadata from the original
+    if re.search(r"\s+cropped", image.name):
+        utils.update_metadata(image=image, viewer=viewer)
+        # Extract the original image name, otherwise nested output directories become unwieldy and don't match the
+        # original filename
+        image_name = re.split(r"\s+cropped", image.name)[0]
+    else:
+        image_name = image.name
     if "px2nm" not in image.metadata:
-        utils.update_metadata(image=image, source_image=source_image)
+        utils.update_metadata(image=image, viewer=viewer)
     # Make AFMSlicer
     afmslicer_object = AFMSlicer(
         image=image.data,
         pixel_to_nm_scaling=image.metadata["px2nm"],
         img_path=image.metadata["image_path"],
-        filename=image.name,
+        filename=image_name,
         slices=slices,
         config=config,
     )
@@ -104,7 +111,7 @@ def _slicing_widget(  # pylint: disable=too-many-positional-arguments,too-many-a
     # Extract statistics and write to disk along with configuration file
     # Need to add in image name and reset the index (normally added by `pd.concat()` when running at the command line
     # but here we only ever have a single image so have to manually add it.)
-    afmslicer_object.statistics["image"] = image.name
+    afmslicer_object.statistics["image"] = image_name
     afmslicer_object.statistics = afmslicer_object.statistics.reset_index().set_index(["image", "layer", "pore"])
     afmslicer_object.statistics = statistics.classify_pore_size(
         df=afmslicer_object.statistics,
@@ -112,13 +119,15 @@ def _slicing_widget(  # pylint: disable=too-many-positional-arguments,too-many-a
         pore_colors=config["slicing"]["pore_colors"],
         area_val="area",
     )
-    afmslicer_object.statistics.to_csv(Path(config["output_dir"]) / f"{image.name}_statistics.csv", index=False)
+    output_dir = Path(config["output_dir"]) / f"{image_name}"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    afmslicer_object.statistics.to_csv(output_dir / "statistics.csv", index=False)
     color_count_df = statistics.summarise_pores(
         df=afmslicer_object.statistics, pore_colors=config["slicing"]["pore_colors"]
     )
-    color_count_df.to_csv(Path(config["output_dir"]) / f"{image.name}_color_count.csv")
+    color_count_df.to_csv(output_dir / "color_count.csv", index=False)
     write_yaml(config, output_dir=config["output_dir"])
-    notifications.show_info(f"🔪 Slicing complete results are in  : {config['output_dir']} 🔪")
+    notifications.show_info(f"🔪 Slicing complete results are in : {str(output_dir)}")
 
 
 def slicing_widget():  # numpydoc ignore=RT01
