@@ -29,7 +29,7 @@ if TYPE_CHECKING:
     },
     minimum_size={"label": "Minimum Size", "min": 200, "max": 20000000, "step": 100},
     plotting_format={"label": "Save image format", "choices": ["png", "svg"]},
-    create_gif={"label": "Create GIF"},
+    plot_gif={"label": "Create GIF"},
     plotting_gif_duration={
         "label": "    Gif duration",
         "widget_type": "Slider",
@@ -48,7 +48,7 @@ def _slicing_widget(  # pylint: disable=too-many-positional-arguments,too-many-a
     segment_method: str = "label",
     minimum_size: int = 20000,
     plotting_format: str = "png",
-    create_gif: bool = True,
+    plot_gif: bool = True,
     plotting_gif_duration: int = 100,
     output_dir: str | Path = Path("output"),
 ) -> None:
@@ -69,7 +69,7 @@ def _slicing_widget(  # pylint: disable=too-many-positional-arguments,too-many-a
         Minimum size in nanometres squared of objects to retain, <= ``minimum_size`` are masked & excluded.
     plotting_format : str
         Format to save images, default ``png``, other options are those supported by Matplotlib.
-    create_gif : bool
+    plot_gif : bool
         Whether to create a ``.gif`` animation of slices.
     plotting_gif_duration : int
         Microseconds pause between images in ``gif`` file.
@@ -84,6 +84,7 @@ def _slicing_widget(  # pylint: disable=too-many-positional-arguments,too-many-a
     config["slicing"]["area"] = True
     config["slicing"]["minimum_size"] = minimum_size
     config["plotting"]["format"] = plotting_format
+    config["plotting"]["plot_gif"] = plot_gif
     config["plotting"]["gif_duration"] = plotting_gif_duration
     config["output_dir"] = Path(output_dir)
     # napari-crops are plain numpy arrays and don't inherit px2nm so we need to use source_image if we have such a
@@ -124,21 +125,21 @@ def slicing_widget():  # numpydoc ignore=RT01
     """Wrapper around ``_slicing_widget()`` to make it reactive."""
     widget = _slicing_widget()  # pylint: disable=no-value-for-parameter
 
-    def update_gif_options(create_gif: bool) -> None:
+    def update_gif_options(plot_gif: bool) -> None:
         """
-        Update scar removal options based on ``create_gif`` value.
+        Update scar removal options based on ``plot_gif`` value.
 
         Parameters
         ----------
-        create_gif : bool
-            The state of the ``create_gif`` option.
+        plot_gif : bool
+            The state of the ``plot_gif`` option.
         """
         option_names = {
             "plotting_gif_duration",
         }
         for name in option_names:
-            getattr(widget, name).enabled = create_gif
+            getattr(widget, name).enabled = plot_gif
 
-    widget.create_gif.changed.connect(update_gif_options)  # pylint: disable=no-member
-    update_gif_options(create_gif=widget.create_gif.value)  # pylint: disable=no-member
+    widget.plot_gif.changed.connect(update_gif_options)  # pylint: disable=no-member
+    update_gif_options(plot_gif=widget.plot_gif.value)  # pylint: disable=no-member
     return widget
