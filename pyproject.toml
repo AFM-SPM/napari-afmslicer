@@ -33,7 +33,7 @@ dependencies = [
   "afmslicer",
   "afmreader>=0.0.8",
   "napari>=0.10.0",
-  "napari-afmreader",
+  "napari-afmreader>=0.0.3",
   "napari-crop",
   "napari-topostats",
   "numpy",
